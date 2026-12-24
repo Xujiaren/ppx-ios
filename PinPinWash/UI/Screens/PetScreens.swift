@@ -619,8 +619,11 @@ struct PetAddScreen: View {
                 let name = "\(Int(Date().timeIntervalSince1970 * 1000)).jpg"
                 let res = try await Api.getOss(name)
                 let url = asJO(res)?.str("url") ?? ""
-                if !url.isEmpty && await Http.putBinary(url, data) {
-                    avatar = url.components(separatedBy: "?").first ?? url
+                if !url.isEmpty {
+                    let ok = await Http.putBinary(url, data)
+                    if ok {
+                        avatar = url.components(separatedBy: "?").first ?? url
+                    } else { toast("上传失败") }
                 } else { toast("上传失败") }
             } catch { toast("上传失败") }
             uploading = false
@@ -811,10 +814,10 @@ struct RegionPickerDialog: View {
         guard let u = url, let raw = try? Data(contentsOf: u),
               let parsed = (try? JSONSerialization.jsonObject(with: raw)) as? JO else { return }
         let root = parsed
-        provinces = asArr(root["provinces"]).map { asString($0) }
+        provinces = asArray(root["provinces"]).map { asString($0) }
         if let c = root["cities"] as? [String: Any] {
             var m: [String: [String]] = [:]
-            for (k, v) in c { m[k] = asArr(v).map { asString($0) } }
+            for (k, v) in c { m[k] = asArray(v).map { asString($0) } }
             cityMap = m
         }
         if let d = root["districts"] as? [String: Any] {
@@ -822,7 +825,7 @@ struct RegionPickerDialog: View {
             for (pk, pv) in d {
                 if let sub = pv as? [String: Any] {
                     var inner: [String: [String]] = [:]
-                    for (ck, cv) in sub { inner[ck] = asArr(cv).map { asString($0) } }
+                    for (ck, cv) in sub { inner[ck] = asArray(cv).map { asString($0) } }
                     m[pk] = inner
                 }
             }
