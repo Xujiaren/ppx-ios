@@ -170,7 +170,7 @@ struct MyCardScreen: View {
                             Text(t["bindNewCard"]).foregroundColor(.white).font(.system(size: rpxSp(36)))
                                 .frame(width: rpx(280), height: rpx(80))
                                 .background(CardBlue)
-                                .clipShape(UnevenRoundedRectangle(topTrailingRadius: rpx(40), bottomTrailingRadius: rpx(40)))
+                                .clipShape(UnevenRoundedRectangle(bottomTrailingRadius: rpx(40), topTrailingRadius: rpx(40)))
                         }.buttonStyle(.plain)
                     }
                     .padding(.bottom, rpx(94) + safeAreaBottom)
