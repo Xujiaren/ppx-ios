@@ -36,8 +36,8 @@ python ios\tools\swift_syntax_check.py
 
 **A. GitHub Actions**（私有库每月约 200 分钟 macOS 额度，公开库免费不限）
 
-1. 把 `ios/ci/github-actions-ios.yml` 复制到 GitHub 仓库根目录 `.github/workflows/ios-build.yml`。
-2. 推送到 GitHub → Actions 里手动 Run workflow。
+1. 仓库（`ppx-ios`）已内置 `.github/workflows/ios-build.yml`，无需再复制；推送到 `main` 或手动 Run workflow 即可。
+2. 进入 GitHub 仓库 Actions → `iOS Simulator Build` → Run workflow。
 3. 构建完成后在该次运行页面底部下载 Artifact：`PinPinWash-simulator.zip`。
 4. 构建日志里如果出现 Swift 编译错误，就是需要修的类型问题；Pod 安装失败时工作流会自动回退为「不装 Pod 直接编译」（代码里微信/支付宝/IM 都有 `#if canImport` 降级分支，不影响其它页面）。
 
