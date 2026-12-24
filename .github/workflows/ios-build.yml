@@ -52,6 +52,10 @@ jobs:
         working-directory: build/Build/Products/Debug-iphonesimulator
         run: |
           ls -ld PinPinWash.app
+          # 防止再次产出 debug dylib 壳包
+          if ls PinPinWash.app/*.debug.dylib >/dev/null 2>&1; then
+            echo "ERROR: 产物包含 *.debug.dylib，Appetize 无法启动"; ls -l PinPinWash.app; exit 1
+          fi
           ditto -c -k --sequesterRsrc --keepParent PinPinWash.app PinPinWash-simulator.zip
           ls -lh PinPinWash-simulator.zip
 
