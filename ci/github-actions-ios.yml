@@ -1,0 +1,55 @@
+name: iOS Simulator Build
+
+# 用法：把本文件放到仓库根目录 .github/workflows/ios-build.yml（GitHub 仓库）
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ios/**'
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: CocoaPods install（失败则回退为不装 Pod 直接编译）
+        id: pods
+        working-directory: ios
+        run: |
+          if pod install --repo-update; then
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build for iOS Simulator（免签名）
+        working-directory: ios
+        run: |
+          if [ "${{ steps.pods.outputs.ok }}" = "1" ]; then
+            CONTAINER="-workspace PinPinWash.xcworkspace"
+          else
+            CONTAINER="-project PinPinWash.xcodeproj"
+          fi
+          xcodebuild $CONTAINER -scheme PinPinWash -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+
+      - name: Zip simulator app
+        working-directory: ios/build/Build/Products/Debug-iphonesimulator
+        run: |
+          zip -r PinPinWash-simulator.zip PinPinWash.app
+          ls -lh PinPinWash-simulator.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PinPinWash-simulator
+          path: ios/build/Build/Products/Debug-iphonesimulator/PinPinWash-simulator.zip
+          if-no-files-found: error

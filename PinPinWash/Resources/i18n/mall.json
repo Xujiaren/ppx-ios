@@ -1,0 +1,32 @@
+{
+  "zh": {
+    "title": "商城",
+    "searchPlaceholder": "搜索你想要",
+    "noMoreData": "没有更多数据了",
+    "scanHint": "请扫二维码"
+  },
+  "en": {
+    "title": "Mall",
+    "searchPlaceholder": "Search for what you want",
+    "noMoreData": "No more data",
+    "scanHint": "Scan QR Code"
+  },
+  "ar": {
+    "title": "متجر",
+    "searchPlaceholder": "ابحث عما تريده",
+    "noMoreData": "لا مزيد من البيانات",
+    "scanHint": "امسح رمز الاستجابة السريعة"
+  },
+  "fr": {
+    "title": "Centre commercial",
+    "searchPlaceholder": "Rechercher ce que vous voulez",
+    "noMoreData": "Plus de données",
+    "scanHint": "Scanner le code QR"
+  },
+  "ru": {
+    "title": "торговый центр",
+    "searchPlaceholder": "Поиск товаров",
+    "noMoreData": "Нет больше данных",
+    "scanHint": "Отсканируйте QR-код"
+  }
+}

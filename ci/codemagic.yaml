@@ -1,0 +1,36 @@
+workflows:
+  ios-simulator-build:
+    name: iOS Simulator Build（免签名，产出可在模拟器/Appetize 运行的 .app）
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: CocoaPods install（失败则回退为不装 Pod 直接编译）
+        script: |
+          cd ios
+          if pod install --repo-update; then
+            echo "PODS_OK=1" >> $CM_ENV
+          else
+            echo "PODS_OK=0" >> $CM_ENV
+          fi
+      - name: Build for iOS Simulator
+        script: |
+          cd ios
+          if [ "$PODS_OK" = "1" ]; then
+            CONTAINER="-workspace PinPinWash.xcworkspace"
+          else
+            CONTAINER="-project PinPinWash.xcodeproj"
+          fi
+          xcodebuild $CONTAINER -scheme PinPinWash -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Zip simulator app
+        script: |
+          cd ios/build/Build/Products/Debug-iphonesimulator
+          zip -r PinPinWash-simulator.zip PinPinWash.app
+          ls -lh PinPinWash-simulator.zip
+    artifacts:
+      - ios/build/Build/Products/Debug-iphonesimulator/PinPinWash-simulator.zip
+      - ios/build/Build/Products/Debug-iphonesimulator/PinPinWash.app
