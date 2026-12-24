@@ -42,9 +42,11 @@ jobs:
           else
             CONTAINER="-project PinPinWash.xcodeproj"
           fi
+          # ENABLE_DEBUG_DYLIB=NO：关闭 Xcode 16 的 Debug Dylib（小桩可执行文件 + .debug.dylib），
+          # 否则第三方模拟器平台（Appetize 等）启动时会报 Unexpected error / 闪退
           xcodebuild $CONTAINER -scheme PinPinWash -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO build
 
       - name: Package simulator app
         working-directory: build/Build/Products/Debug-iphonesimulator
