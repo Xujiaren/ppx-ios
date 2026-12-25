@@ -47,7 +47,7 @@ jobs:
           # 第三方模拟器平台（Appetize 等）加载这种壳包会直接报 Unexpected error。
           xcodebuild $CONTAINER -scheme PinPinWash -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
             ENABLE_DEBUG_DYLIB=NO ONLY_ACTIVE_ARCH=NO build
 
       - name: Smoke launch in simulator（诊断：安装并启动，采集日志）
@@ -55,15 +55,20 @@ jobs:
         run: |
           mkdir -p smoke
           xcrun simctl list devices available | tee smoke/devices.txt | head -40
-          UDID=$(xcrun simctl list devices available | grep -E "^[[:space:]]+iPhone" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          UDID=$(xcrun simctl list devices available | awk '/^-- iOS 26/{f=1;next} /^-- iOS/{f=0} f && /iPhone/{print; exit}' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          if [ -z "$UDID" ]; then
+            UDID=$(xcrun simctl list devices available | grep -E "^[[:space:]]+iPhone" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          fi
           echo "UDID=$UDID" | tee smoke/udid.txt
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b || true
           APP="$PWD/build/Build/Products/Release-iphonesimulator/PinPinWash.app"
           ls -la "$APP" | tee smoke/app_ls.txt
           plutil -p "$APP/Info.plist" | head -30 | tee smoke/app_plist.txt || true
-          codesign -dv "$APP" 2>&1 | tee smoke/codesign.txt || true
-          xcrun simctl install "$UDID" "$APP" > smoke/install.txt 2>&1 || true
+          echo "BUNDLE_ID=$(plutil -extract CFBundleIdentifier raw "$APP/Info.plist" 2>&1)" | tee -a smoke/app_plist.txt
+          ditto "$APP" /tmp/PinPinWash-copy.app
+          codesign -dv /tmp/PinPinWash-copy.app 2>&1 | tee smoke/codesign.txt || true
+          xcrun simctl install "$UDID" /tmp/PinPinWash-copy.app > smoke/install.txt 2>&1 || true
           cat smoke/install.txt
           xcrun simctl launch "$UDID" com.sckj.ppx > smoke/launch.txt 2>&1 || true
           cat smoke/launch.txt
