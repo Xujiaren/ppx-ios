@@ -58,6 +58,10 @@ jobs:
           if ls PinPinWash.app/*.debug.dylib >/dev/null 2>&1; then
             echo "ERROR: 产物包含 *.debug.dylib，Appetize 无法启动"; ls -l PinPinWash.app; exit 1
           fi
+          # 模拟器包也需要 ad-hoc 签名（与 Xcode 模拟器默认的 Sign to Run Locally 一致），
+          # 外部模拟器平台（Appetize 等）对完全未签名的包可能直接拒绝安装/启动。
+          codesign --force --sign - --timestamp=none PinPinWash.app 2>&1 | tee codesign.log
+          codesign --verify --strict --verbose=2 PinPinWash.app 2>&1 | tee -a codesign.log
           ditto -c -k --sequesterRsrc --keepParent PinPinWash.app PinPinWash-simulator.zip
           ls -lh PinPinWash-simulator.zip
 
@@ -81,15 +85,22 @@ jobs:
           else
             echo "BOOTSTATUS_TIMEOUT_OR_FAIL" | tee -a smoke/summary.txt
           fi
-          if run_t 90 xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/PinPinWash.app; then
+          APP=build/Build/Products/Release-iphonesimulator/PinPinWash.app
+          { echo "--- plutil ---"; plutil -lint "$APP/Info.plist"; /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"; echo "--- file ---"; file "$APP/PinPinWash"; lipo -info "$APP/PinPinWash"; echo "--- codesign ---"; codesign -dv --verbose=4 "$APP" 2>&1 || true; } > smoke/bundle_info.txt 2>&1
+          if run_t 90 xcrun simctl install "$UDID" "$APP" > smoke/install.log 2>&1; then
             echo "INSTALL_OK" | tee -a smoke/summary.txt
           else
             echo "INSTALL_FAILED" | tee -a smoke/summary.txt
           fi
-          (run_t 30 xcrun simctl launch "$UDID" com.sckj.ppx 2>&1 || true) | tee -a smoke/summary.txt
+          echo "--- install.log ---" | tee -a smoke/summary.txt
+          cat smoke/install.log | tee -a smoke/summary.txt
+          run_t 30 xcrun simctl launch "$UDID" com.sckj.ppx > smoke/launch.log 2>&1 || true
+          echo "--- launch.log ---" | tee -a smoke/summary.txt
+          cat smoke/launch.log | tee -a smoke/summary.txt
           sleep 12
           run_t 30 xcrun simctl io "$UDID" screenshot smoke/screenshot.png || true
-          if run_t 20 xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -q "com.sckj.ppx"; then
+          run_t 20 xcrun simctl spawn "$UDID" launchctl list > smoke/launchctl.txt 2>&1 || true
+          if grep -qiE "com\.sckj\.ppx|PinPinWash" smoke/launchctl.txt; then
             echo "PROCESS_ALIVE_AFTER_12S" | tee -a smoke/summary.txt
           else
             echo "PROCESS_NOT_RUNNING_AFTER_12S" | tee -a smoke/summary.txt
