@@ -124,6 +124,14 @@ jobs:
           echo "LAUNCH_RC=$LAUNCH_RC" | tee -a smoke/summary.txt
           sleep 10
           run_t 30 xcrun simctl io "$UDID" screenshot smoke/screenshot.png 2>/dev/null || true
+          # 额外截取三个主 Tab 的界面，便于对比 Android 样式（PPX_PREVIEW 仅用于 CI 预览，不影响正常启动）
+          for page in home mall user; do
+            run_t 20 xcrun simctl terminate "$UDID" com.sckj.ppx >/dev/null 2>&1 || true
+            sleep 2
+            env SIMCTL_CHILD_PPX_PREVIEW="$page" run_t 60 xcrun simctl launch "$UDID" com.sckj.ppx > "smoke/launch_$page.log" 2>&1 || true
+            sleep 10
+            run_t 30 xcrun simctl io "$UDID" screenshot "smoke/screenshot_$page.png" 2>/dev/null || true
+          done
           run_t 20 xcrun simctl spawn "$UDID" launchctl list > smoke/launchctl.txt 2>&1 || true
           mkdir -p smoke/crashes
           cp -R ~/Library/Logs/DiagnosticReports/*PinPinWash* smoke/crashes/ 2>/dev/null || true

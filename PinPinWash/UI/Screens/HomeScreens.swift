@@ -10,17 +10,16 @@ struct HomeScreen: View {
     private let t = T("index")
 
     var body: some View {
+        // 整页 edge-to-edge（对齐 Android：渐变从屏幕顶开始、列表从屏幕顶按 rpx 留白，
+        // 底部安全区由 TabBar 的 #F7F7F7 占位条承担）。此前在 ScrollView 上又叠加了一次 safeAreaTop，
+        // 内容被往下推了约一个状态栏高度，渐变也被 offset 截短。
         ZStack(alignment: .bottom) {
-            Color.white.ignoresSafeArea()
+            Color.white
 
-            VStack(spacing: 0) {
-                verticalGradient([Primary, Color.clear])
-                    .frame(height: rpx(880))
-                    .frame(maxWidth: .infinity)
-                    .ignoresSafeArea(edges: .top)
-                    .offset(y: -safeAreaTop)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            verticalGradient([Primary, Color.clear])
+                .frame(height: rpx(880))
+                .frame(maxWidth: .infinity)
+                .frame(maxHeight: .infinity, alignment: .top)
 
             ScrollView {
                 VStack(spacing: 0) {
@@ -49,12 +48,15 @@ struct HomeScreen: View {
                     }
                 }
                 .padding(.horizontal, rpx(32))
-                .padding(.top, rpx(12) + safeAreaTop)
+                // Android LazyColumn contentPadding.top = rpx(145)，从屏幕顶端算起
+                .padding(.top, rpx(145))
                 .padding(.bottom, tabPageBottomPadding(128))
             }
+            .scrollIndicators(.hidden)
 
             MainTabBar(current: .home, onSelect: { router.switchTab($0) }, onCart: { router.push(.cart) }, onScan: doScan)
         }
+        .ignoresSafeArea()
         .task { await load() }
     }
 
@@ -327,6 +329,7 @@ struct MallScreen: View {
                             .padding(.top, rpx(20))
                             .padding(.bottom, tabPageBottomPadding(32))
                         }
+                        .scrollIndicators(.hidden)
                     }
                 }
             }
@@ -334,6 +337,9 @@ struct MallScreen: View {
                 scan.scan { raw in openScan(raw, router: router, fallback: t["scanHint"]) }
             })
         }
+        // 只放开底部：顶栏仍由系统安全区定位（AppTopBar 背景自动延伸到状态栏），
+        // 底部由 TabBar 铺满到屏幕最底，避免手势条区域露出白色。
+        .ignoresSafeArea(edges: .bottom)
         .task { await initialLoad() }
         .onChange(of: keyword) { value in onKeywordChange(value) }
     }
@@ -889,11 +895,14 @@ struct UserScreen: View {
     ]
 
     var body: some View {
+        // 与 Android 一致：整页 edge-to-edge，880rpx 渐变从屏幕顶开始，内容顶部留白 206rpx
         ZStack(alignment: .bottom) {
-            Color.white.ignoresSafeArea()
-            VStack(spacing: 0) {
-                verticalGradient([Primary, Color.clear]).frame(height: rpx(880)).frame(maxWidth: .infinity)
-            }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            Color.white
+
+            verticalGradient([Primary, Color.clear])
+                .frame(height: rpx(880))
+                .frame(maxWidth: .infinity)
+                .frame(maxHeight: .infinity, alignment: .top)
 
             ScrollView {
                 VStack(spacing: 0) {
@@ -915,9 +924,11 @@ struct UserScreen: View {
                     }
                 }
                 .padding(.horizontal, rpx(32))
-                .padding(.top, rpx(40) + safeAreaTop)
+                // Android LazyColumn contentPadding.top = rpx(206)
+                .padding(.top, rpx(206))
                 .padding(.bottom, tabPageBottomPadding(38))
             }
+            .scrollIndicators(.hidden)
 
             MainTabBar(current: .user, onSelect: { router.switchTab($0) }, onCart: { router.push(.cart) }, onScan: {
                 scan.scan { raw in openScan(raw, router: router, fallback: t["scanHint"]) }
@@ -926,6 +937,7 @@ struct UserScreen: View {
             ConfirmDialog(show: showComing, title: t["warmTip"], message: t["functionComingSoon"], showCancel: false,
                           onConfirm: { showComing = false }, onDismiss: { showComing = false }).zIndex(100)
         }
+        .ignoresSafeArea()
         .task { await load() }
     }
 

@@ -270,6 +270,7 @@ struct AppTextField: View {
             }
         }
         .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity)
         .frame(height: height)
         .background(Color(hex: 0xFFF5F7FA))
         .cornerRadius(12)
@@ -281,7 +282,7 @@ struct KeyValueRow: View {
     let value: String
     var valueColor: Color = TextMain
     var body: some View {
-        HStack {
+        HStack(spacing: 0) {
             Text(label).font(.system(size: 13)).foregroundColor(TextSub)
             Spacer()
             Text(value).font(.system(size: 13)).foregroundColor(valueColor)

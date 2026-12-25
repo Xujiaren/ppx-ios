@@ -27,19 +27,16 @@ struct LoginScreen: View {
     @State private var bindCode = ""
 
     var body: some View {
-        ZStack {
+        // 与 Android 一致：整页从屏幕顶部开始布局（edge-to-edge），420rpx 渐变贴顶，
+        // 内容顶部间距 120rpx 从屏幕顶算起。此前额外叠加 safeAreaTop 导致 logo/标题整体下移，
+        // 白色「欢迎登录」文字掉出了蓝色渐变区，看起来几乎透明。
+        ZStack(alignment: .top) {
             Color(hex: 0xFFF5F7FA).ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                verticalGradient([Primary, Color(hex: 0xFF8FC2FF)])
-                    .frame(height: rpx(420))
-                    .frame(maxWidth: .infinity)
-                    .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: rpx(80), bottomTrailingRadius: rpx(80)))
-                    .ignoresSafeArea(edges: .top)
-                    .offset(y: -safeAreaTop)
-                Spacer()
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            verticalGradient([Primary, Color(hex: 0xFF8FC2FF)])
+                .frame(height: rpx(420))
+                .frame(maxWidth: .infinity)
+                .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: rpx(80), bottomTrailingRadius: rpx(80)))
 
             ScrollView {
                 VStack(spacing: 0) {
@@ -51,7 +48,7 @@ struct LoginScreen: View {
                         NetImage("/static/logo.png", contentMode: .fit)
                             .frame(width: rpx(144), height: rpx(144))
                     }
-                    .padding(.top, rpx(120) + safeAreaTop)
+                    .padding(.top, rpx(120))
 
                     Text(t["welcomeTitle"])
                         .font(.system(size: rpxSp(48), weight: .bold))
@@ -104,6 +101,7 @@ struct LoginScreen: View {
                     .zIndex(500)
             }
         }
+        .ignoresSafeArea(edges: .top)
         .onChange(of: wx.code) { code in
             guard let code = code, !code.isEmpty else { return }
             wx.consumeCode()
@@ -277,6 +275,7 @@ struct LoginScreen: View {
             .padding(.horizontal, 28)
             Spacer()
         }
+        .padding(.top, safeAreaTop)
         .background(Color.white.ignoresSafeArea())
     }
 
