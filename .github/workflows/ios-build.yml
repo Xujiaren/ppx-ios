@@ -42,17 +42,19 @@ jobs:
           else
             CONTAINER="-project PinPinWash.xcodeproj"
           fi
-          # ENABLE_DEBUG_DYLIB=NO：关闭 Xcode 16 的 Debug Dylib（小桩可执行文件 + .debug.dylib），
-          # 否则第三方模拟器平台（Appetize 等）启动时会报 Unexpected error / 闪退
-          xcodebuild $CONTAINER -scheme PinPinWash -configuration Debug \
+          # 使用 Release 配置，并显式关闭 ENABLE_DEBUG_DYLIB：
+          # Xcode 16+ 的 Debug 包会生成小桩可执行文件 + *.debug.dylib + __preview.dylib，
+          # 第三方模拟器平台（Appetize 等）加载这种壳包会直接报 Unexpected error。
+          xcodebuild $CONTAINER -scheme PinPinWash -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO build
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            ENABLE_DEBUG_DYLIB=NO ONLY_ACTIVE_ARCH=NO build
 
       - name: Package simulator app
-        working-directory: build/Build/Products/Debug-iphonesimulator
+        working-directory: build/Build/Products/Release-iphonesimulator
         run: |
           ls -ld PinPinWash.app
-          # 防止再次产出 debug dylib 壳包
+          # 防止产出 debug dylib 壳包
           if ls PinPinWash.app/*.debug.dylib >/dev/null 2>&1; then
             echo "ERROR: 产物包含 *.debug.dylib，Appetize 无法启动"; ls -l PinPinWash.app; exit 1
           fi
@@ -63,5 +65,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: PinPinWash-simulator
-          path: build/Build/Products/Debug-iphonesimulator/PinPinWash-simulator.zip
+          path: build/Build/Products/Release-iphonesimulator/PinPinWash-simulator.zip
           if-no-files-found: error
