@@ -47,7 +47,7 @@ jobs:
           # 第三方模拟器平台（Appetize 等）加载这种壳包会直接报 Unexpected error。
           xcodebuild $CONTAINER -scheme PinPinWash -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath build \
             ENABLE_DEBUG_DYLIB=NO ONLY_ACTIVE_ARCH=NO build
 
       - name: Smoke launch in simulator（诊断：安装并启动，采集日志）
@@ -59,7 +59,11 @@ jobs:
           echo "UDID=$UDID" | tee smoke/udid.txt
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b || true
-          xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/PinPinWash.app > smoke/install.txt 2>&1 || true
+          APP="$PWD/build/Build/Products/Release-iphonesimulator/PinPinWash.app"
+          ls -la "$APP" | tee smoke/app_ls.txt
+          plutil -p "$APP/Info.plist" | head -30 | tee smoke/app_plist.txt || true
+          codesign -dv "$APP" 2>&1 | tee smoke/codesign.txt || true
+          xcrun simctl install "$UDID" "$APP" > smoke/install.txt 2>&1 || true
           cat smoke/install.txt
           xcrun simctl launch "$UDID" com.sckj.ppx > smoke/launch.txt 2>&1 || true
           cat smoke/launch.txt
