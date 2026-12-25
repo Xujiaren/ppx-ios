@@ -475,9 +475,10 @@ struct WithdrawScreen: View {
                         .frame(maxWidth: .infinity).frame(height: rpx(100)).background(Color.white)
                 }.buttonStyle(.plain)
             }
-            .background(Color(hex: 0xFFF7F7F7))
             .padding(.bottom, safeAreaBottom)
+            .background(Color(hex: 0xFFF7F7F7))
         }
+        .ignoresSafeArea(edges: .bottom)
         .zIndex(710)
     }
 

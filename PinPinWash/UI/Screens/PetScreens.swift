@@ -1030,6 +1030,7 @@ struct PetRecordScreen: View {
                     .background(Color.white)
                     .clipShape(TopRoundedShape(radius: 18))
                 }
+                .ignoresSafeArea(edges: .bottom)
                 .zIndex(950)
             }
         }

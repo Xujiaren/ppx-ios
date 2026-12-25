@@ -149,7 +149,7 @@ struct GoodsInfoScreen: View {
                                 .padding(.leading, rpx(20))
                             }
                             .padding(.horizontal, rpx(32)).padding(.vertical, rpx(32))
-                            .background(Color.white)
+                            .background(Color.white.ignoresSafeArea(edges: .bottom))
                             .overlay(Rectangle().fill(DividerColor).frame(height: 0.5), alignment: .top)
                         }
                     }

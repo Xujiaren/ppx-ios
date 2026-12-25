@@ -74,8 +74,9 @@ final class Router: ObservableObject {
     @Published var path: [Route] = []
 
     init() {
-        // CI 冒烟截图用：通过 SIMCTL_CHILD_PPX_PREVIEW=home|mall|user 直接进入指定 Tab，不影响正常启动。
-        switch ProcessInfo.processInfo.environment["PPX_PREVIEW"] {
+        // CI 冒烟截图用：通过启动参数 -PPX_PREVIEW home|mall|user 直接进入指定 Tab，不影响正常启动。
+        let preview = UserDefaults.standard.string(forKey: "PPX_PREVIEW") ?? ProcessInfo.processInfo.environment["PPX_PREVIEW"] ?? ""
+        switch preview {
         case "home": root = .home; return
         case "mall": root = .mall; return
         case "user": root = .user; return

@@ -66,7 +66,7 @@ struct AppTopBar: View {
                 HStack(spacing: 0) {
                     Button(action: onBack) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 24, weight: .regular))
+                            .font(.system(size: 28, weight: .semibold))
                             .foregroundColor(contentColor)
                             .frame(width: 48, height: 44, alignment: .leading)
                             .padding(.leading, 4)

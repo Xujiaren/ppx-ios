@@ -338,6 +338,7 @@ struct ReviewReplyOverlay: View {
                     .background(Color.white)
                     .clipShape(TopRoundedShape(radius: rpx(20)))
                 }
+                .ignoresSafeArea(edges: .bottom)
                 .zIndex(960)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }

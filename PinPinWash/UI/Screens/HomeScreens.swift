@@ -745,8 +745,8 @@ struct CartScreen: View {
             }
         }
         .padding(.horizontal, rpx(30)).padding(.vertical, rpx(20))
-        .padding(.bottom, safeAreaBottom)
-        .background(Color.white)
+        // 安全区由系统自动让位给底部白条，不再额外叠加 safeAreaBottom；白色背景延伸到手势条区域
+        .background(Color.white.ignoresSafeArea(edges: .bottom))
     }
 
     private func updateItem(_ si: Int, _ ii: Int, _ body: (inout JO) -> Void) {

@@ -128,7 +128,7 @@ jobs:
           for page in home mall user; do
             run_t 20 xcrun simctl terminate "$UDID" com.sckj.ppx >/dev/null 2>&1 || true
             sleep 2
-            run_t 60 env SIMCTL_CHILD_PPX_PREVIEW="$page" xcrun simctl launch "$UDID" com.sckj.ppx > "smoke/launch_$page.log" 2>&1 || true
+            run_t 60 xcrun simctl launch "$UDID" com.sckj.ppx -PPX_PREVIEW "$page" > "smoke/launch_$page.log" 2>&1 || true
             sleep 10
             run_t 30 xcrun simctl io "$UDID" screenshot "smoke/screenshot_$page.png" 2>/dev/null || true
           done

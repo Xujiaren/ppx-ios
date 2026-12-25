@@ -24,11 +24,14 @@ func rpx(_ value: Int) -> CGFloat { rpx(CGFloat(value)) }
 func rpxSp(_ value: CGFloat) -> CGFloat { rpx(value) }
 
 extension Color {
+    /// 支持 0xRRGGBB（不透明）与 Android 风格的 0xAARRGGBB（带 alpha）
     init(hex: UInt32, alpha: Double = 1.0) {
+        let hasAlpha = hex > 0xFFFFFF
+        let a = hasAlpha ? Double((hex >> 24) & 0xFF) / 255.0 : alpha
         let r = Double((hex >> 16) & 0xFF) / 255.0
         let g = Double((hex >> 8) & 0xFF) / 255.0
         let b = Double(hex & 0xFF) / 255.0
-        self.init(.sRGB, red: r, green: g, blue: b, opacity: alpha)
+        self.init(.sRGB, red: r, green: g, blue: b, opacity: a)
     }
 }
 
