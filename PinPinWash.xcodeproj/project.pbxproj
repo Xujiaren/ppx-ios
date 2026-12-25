@@ -43,7 +43,10 @@
 		46457F6C95B5921250D00099 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7153F85BC5C002AB82862013 /* Theme.swift */; };
 		B7C7C0C06FFEE653CBDC74F0 /* WebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D98B211D99BA52617C68E970 /* WebView.swift */; };
 		BCDEA934D2501353B4C4CE9F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CFDBAC21689581B04CB7ABB5 /* Assets.xcassets */; };
-		64A145F7C579F73CCD0559E3 /* Resources in Resources */ = {isa = PBXBuildFile; fileRef = 54FC475F7053ADE0ADF27A0E /* Resources */; };
+		A1B2C3D4E5F6000000000001 /* i18n in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000011 /* i18n */; };
+		A1B2C3D4E5F6000000000002 /* static in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000012 /* static */; };
+		A1B2C3D4E5F6000000000003 /* subPages in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000013 /* subPages */; };
+		A1B2C3D4E5F6000000000004 /* pca.json in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000014 /* pca.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -84,7 +87,10 @@
 		7153F85BC5C002AB82862013 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Theme.swift"; sourceTree = "<group>"; };
 		D98B211D99BA52617C68E970 /* WebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WebView.swift"; sourceTree = "<group>"; };
 		CFDBAC21689581B04CB7ABB5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
-		54FC475F7053ADE0ADF27A0E /* Resources */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "Resources"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000011 /* i18n */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "Resources/i18n"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000012 /* static */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "Resources/static"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000013 /* subPages */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "Resources/subPages"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000014 /* pca.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "Resources/pca.json"; sourceTree = "<group>"; };
 		3FB6BD64A997C517BC11CC6E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -124,7 +130,10 @@
 				3FB6BD64A997C517BC11CC6E /* Info.plist */,
 				293F246A43A55B9968F1BD7B /* App.swift */,
 				CFDBAC21689581B04CB7ABB5 /* Assets.xcassets */,
-				54FC475F7053ADE0ADF27A0E /* Resources */,
+				A1B2C3D4E5F6000000000011 /* i18n */,
+				A1B2C3D4E5F6000000000014 /* pca.json */,
+				A1B2C3D4E5F6000000000012 /* static */,
+				A1B2C3D4E5F6000000000013 /* subPages */,
 			);
 			path = PinPinWash;
 			sourceTree = "<group>";
@@ -252,7 +261,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				BCDEA934D2501353B4C4CE9F /* Assets.xcassets in Resources */,
-				64A145F7C579F73CCD0559E3 /* Resources in Resources */,
+				A1B2C3D4E5F6000000000001 /* i18n in Resources */,
+				A1B2C3D4E5F6000000000004 /* pca.json in Resources */,
+				A1B2C3D4E5F6000000000002 /* static in Resources */,
+				A1B2C3D4E5F6000000000003 /* subPages in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

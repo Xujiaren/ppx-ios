@@ -50,18 +50,29 @@ jobs:
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
             ENABLE_DEBUG_DYLIB=NO ONLY_ACTIVE_ARCH=NO build
 
-      - name: Package simulator app
+      - name: Package simulator app（校验结构 + ad-hoc 签名 + 打包）
         working-directory: build/Build/Products/Release-iphonesimulator
         run: |
-          ls -ld PinPinWash.app
+          set -euo pipefail
+          ls -la PinPinWash.app
           # 防止产出 debug dylib 壳包
           if ls PinPinWash.app/*.debug.dylib >/dev/null 2>&1; then
             echo "ERROR: 产物包含 *.debug.dylib，Appetize 无法启动"; ls -l PinPinWash.app; exit 1
           fi
-          # 模拟器包也需要 ad-hoc 签名（与 Xcode 模拟器默认的 Sign to Run Locally 一致），
-          # 外部模拟器平台（Appetize 等）对完全未签名的包可能直接拒绝安装/启动。
+          # 资源必须直接位于 .app 根目录（i18n/、static/、subPages/、pca.json）。
+          # 若出现 .app/Resources 目录，codesign 会把 bundle 当成未识别格式，导致
+          # simctl / Appetize 安装时报 "Missing bundle ID"。
+          if [ -d PinPinWash.app/Resources ]; then
+            echo "ERROR: 产物包含 .app/Resources 目录，会导致 codesign/安装失败"; exit 1
+          fi
+          for d in i18n static subPages; do
+            test -d "PinPinWash.app/$d" || { echo "ERROR: 缺少资源目录 $d"; exit 1; }
+          done
+          test -f PinPinWash.app/pca.json || { echo "ERROR: 缺少 pca.json"; exit 1; }
+          # 模拟器包做 ad-hoc 签名（等价于 Xcode 模拟器默认的 Sign to Run Locally）
           codesign --force --sign - --timestamp=none PinPinWash.app 2>&1 | tee codesign.log
           codesign --verify --strict --verbose=2 PinPinWash.app 2>&1 | tee -a codesign.log
+          codesign -dv --verbose=4 PinPinWash.app 2>&1 | tee -a codesign.log
           ditto -c -k --sequesterRsrc --keepParent PinPinWash.app PinPinWash-simulator.zip
           ls -lh PinPinWash-simulator.zip
 
@@ -70,66 +81,44 @@ jobs:
           set -u
           mkdir -p smoke
           run_t() { local secs="$1"; shift; perl -e 'alarm shift; exec @ARGV' "$secs" "$@"; }
-          xcrun simctl list runtimes | tee smoke/runtimes.txt
-          xcrun simctl list devices available | tee smoke/devices.txt
+          APP=build/Build/Products/Release-iphonesimulator/PinPinWash.app
+          ls -la "$APP" | tee smoke/app_files.txt
+          codesign -dv --verbose=4 "$APP" > smoke/codesign_info.txt 2>&1 || true
           LINE=$(xcrun simctl list devices available | grep -m1 -E '^[[:space:]]+iPhone' || true)
           UDID=$(echo "$LINE" | grep -oE '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}' | head -1)
           echo "Picked: $LINE" | tee smoke/summary.txt
           if [ -z "$UDID" ]; then
             echo "NO_SIMULATOR_DEVICE" | tee -a smoke/summary.txt
-            exit 0
+            exit 1
           fi
           run_t 20 xcrun simctl boot "$UDID" 2>/dev/null || true
           if run_t 180 xcrun simctl bootstatus "$UDID" -b; then
             echo "BOOT_OK" | tee -a smoke/summary.txt
           else
             echo "BOOTSTATUS_TIMEOUT_OR_FAIL" | tee -a smoke/summary.txt
+            exit 1
           fi
-          APP=build/Build/Products/Release-iphonesimulator/PinPinWash.app
-          { echo "--- plutil ---"; plutil -lint "$APP/Info.plist"; /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"; echo "--- file ---"; file "$APP/PinPinWash"; lipo -info "$APP/PinPinWash"; echo "--- codesign ---"; codesign -dv --verbose=4 "$APP" 2>&1 || true; echo "--- xattr ---"; xattr -lr "$APP" 2>&1 || true; } > smoke/bundle_info.txt 2>&1
-          echo "=== LAB: whether Foundation recognizes bundle ===" | tee smoke/lab.txt
-          swift -e 'import Foundation; let p = CommandLine.arguments[1]; if let b = Bundle(path: p) { print("BUNDLE_OBJ=\(b) id=\(b.bundleIdentifier ?? "nil") infoKeys=\(b.infoDictionary?.keys.sorted() ?? [])") } else { print("BUNDLE_NIL") }' "$PWD/$APP" 2>&1 | tee -a smoke/lab.txt || true
-          echo "=== LAB1: XML plist + codesign ===" | tee -a smoke/lab.txt
-          rm -rf smoke/lab1.app; cp -R "$APP" smoke/lab1.app
-          plutil -convert xml1 smoke/lab1.app/Info.plist
-          codesign --force --sign - --timestamp=none smoke/lab1.app 2>&1 | tee -a smoke/lab.txt || true
-          codesign -dv --verbose=4 smoke/lab1.app 2>&1 | tail -8 | tee -a smoke/lab.txt || true
-          run_t 90 xcrun simctl install "$UDID" "$PWD/smoke/lab1.app" > smoke/install_lab1.log 2>&1 || true
-          cat smoke/install_lab1.log | tee -a smoke/lab.txt
-          echo "=== LAB2: remove PNGs before codesign ===" | tee -a smoke/lab.txt
-          rm -rf smoke/lab2.app; cp -R "$APP" smoke/lab2.app
-          rm -f smoke/lab2.app/AppIcon60x60@2x.png smoke/lab2.app/AppIcon76x76@2x~ipad.png
-          codesign --force --sign - --timestamp=none smoke/lab2.app 2>&1 | tee -a smoke/lab.txt || true
-          echo "=== LAB3: copy to simple path + codesign ===" | tee -a smoke/lab.txt
-          rm -rf /tmp/Lab3.app; cp -R "$APP" /tmp/Lab3.app
-          codesign --force --sign - --timestamp=none /tmp/Lab3.app 2>&1 | tee -a smoke/lab.txt || true
-          echo "=== LAB4: fresh minimal Info.plist + codesign + install ===" | tee -a smoke/lab.txt
-          rm -rf smoke/lab4.app; mkdir -p smoke/lab4.app; cp "$APP/PinPinWash" smoke/lab4.app/; cp "$APP/PkgInfo" smoke/lab4.app/
-          python3 -c 'import plistlib; info={"CFBundleIdentifier":"com.sckj.ppx","CFBundleExecutable":"PinPinWash","CFBundleName":"PinPinWash","CFBundleDisplayName":"PinPinWash","CFBundlePackageType":"APPL","CFBundleInfoDictionaryVersion":"6.0","CFBundleShortVersionString":"1.0.3","CFBundleVersion":"1","CFBundleSupportedPlatforms":["iPhoneSimulator"],"DTPlatformName":"iphonesimulator","MinimumOSVersion":"16.0","LSRequiresIPhoneOS":True,"UILaunchScreen":{},"UIDeviceFamily":[1,2]}; plistlib.dump(info, open("smoke/lab4.app/Info.plist","wb"), fmt=plistlib.FMT_BINARY)'
-          codesign --force --sign - --timestamp=none smoke/lab4.app 2>&1 | tee -a smoke/lab.txt || true
-          codesign -dv --verbose=4 smoke/lab4.app 2>&1 | tail -10 | tee -a smoke/lab.txt || true
-          run_t 90 xcrun simctl install "$UDID" "$PWD/smoke/lab4.app" > smoke/install_lab4.log 2>&1 || true
-          cat smoke/install_lab4.log | tee -a smoke/lab.txt
-          echo "=== LAB5: original without Resources dir + codesign ===" | tee -a smoke/lab.txt
-          rm -rf smoke/lab5.app; cp -R "$APP" smoke/lab5.app; rm -rf smoke/lab5.app/Resources
-          codesign --force --sign - --timestamp=none smoke/lab5.app 2>&1 | tee -a smoke/lab.txt || true
           if run_t 90 xcrun simctl install "$UDID" "$APP" > smoke/install.log 2>&1; then
             echo "INSTALL_OK" | tee -a smoke/summary.txt
           else
             echo "INSTALL_FAILED" | tee -a smoke/summary.txt
+            cat smoke/install.log | tee -a smoke/summary.txt
+            exit 1
           fi
-          echo "--- install.log ---" | tee -a smoke/summary.txt
-          cat smoke/install.log | tee -a smoke/summary.txt
-          run_t 30 xcrun simctl launch "$UDID" com.sckj.ppx > smoke/launch.log 2>&1 || true
-          echo "--- launch.log ---" | tee -a smoke/summary.txt
-          cat smoke/launch.log | tee -a smoke/summary.txt
+          if run_t 30 xcrun simctl launch "$UDID" com.sckj.ppx > smoke/launch.log 2>&1; then
+            echo "LAUNCH_OK: $(cat smoke/launch.log)" | tee -a smoke/summary.txt
+          else
+            echo "LAUNCH_FAILED" | tee -a smoke/summary.txt
+            cat smoke/launch.log | tee -a smoke/summary.txt
+          fi
           sleep 12
-          run_t 30 xcrun simctl io "$UDID" screenshot smoke/screenshot.png || true
+          run_t 30 xcrun simctl io "$UDID" screenshot smoke/screenshot.png 2>/dev/null || true
           run_t 20 xcrun simctl spawn "$UDID" launchctl list > smoke/launchctl.txt 2>&1 || true
           if grep -qiE "com\.sckj\.ppx|PinPinWash" smoke/launchctl.txt; then
             echo "PROCESS_ALIVE_AFTER_12S" | tee -a smoke/summary.txt
           else
             echo "PROCESS_NOT_RUNNING_AFTER_12S" | tee -a smoke/summary.txt
+            exit 1
           fi
           run_t 40 xcrun simctl spawn "$UDID" log show --last 60s --style compact --predicate 'process == "PinPinWash" OR eventMessage CONTAINS "com.sckj.ppx"' > smoke/app.log 2>&1 || echo "LOG_CAPTURE_TIMEOUT" >> smoke/summary.txt
           cp -R ~/Library/Logs/DiagnosticReports smoke/DiagnosticReports 2>/dev/null || true
