@@ -86,7 +86,23 @@ jobs:
             echo "BOOTSTATUS_TIMEOUT_OR_FAIL" | tee -a smoke/summary.txt
           fi
           APP=build/Build/Products/Release-iphonesimulator/PinPinWash.app
-          { echo "--- plutil ---"; plutil -lint "$APP/Info.plist"; /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"; echo "--- file ---"; file "$APP/PinPinWash"; lipo -info "$APP/PinPinWash"; echo "--- codesign ---"; codesign -dv --verbose=4 "$APP" 2>&1 || true; } > smoke/bundle_info.txt 2>&1
+          { echo "--- plutil ---"; plutil -lint "$APP/Info.plist"; /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"; echo "--- file ---"; file "$APP/PinPinWash"; lipo -info "$APP/PinPinWash"; echo "--- codesign ---"; codesign -dv --verbose=4 "$APP" 2>&1 || true; echo "--- xattr ---"; xattr -lr "$APP" 2>&1 || true; } > smoke/bundle_info.txt 2>&1
+          echo "=== LAB: whether Foundation recognizes bundle ===" | tee smoke/lab.txt
+          swift -e 'import Foundation; let p = CommandLine.arguments[1]; if let b = Bundle(path: p) { print("BUNDLE_OBJ=\(b) id=\(b.bundleIdentifier ?? "nil") infoKeys=\(b.infoDictionary?.keys.sorted() ?? [])") } else { print("BUNDLE_NIL") }' "$PWD/$APP" 2>&1 | tee -a smoke/lab.txt || true
+          echo "=== LAB1: XML plist + codesign ===" | tee -a smoke/lab.txt
+          rm -rf smoke/lab1.app; cp -R "$APP" smoke/lab1.app
+          plutil -convert xml1 smoke/lab1.app/Info.plist
+          codesign --force --sign - --timestamp=none smoke/lab1.app 2>&1 | tee -a smoke/lab.txt || true
+          codesign -dv --verbose=4 smoke/lab1.app 2>&1 | tail -8 | tee -a smoke/lab.txt || true
+          run_t 90 xcrun simctl install "$UDID" "$PWD/smoke/lab1.app" > smoke/install_lab1.log 2>&1 || true
+          cat smoke/install_lab1.log | tee -a smoke/lab.txt
+          echo "=== LAB2: remove PNGs before codesign ===" | tee -a smoke/lab.txt
+          rm -rf smoke/lab2.app; cp -R "$APP" smoke/lab2.app
+          rm -f smoke/lab2.app/AppIcon60x60@2x.png smoke/lab2.app/AppIcon76x76@2x~ipad.png
+          codesign --force --sign - --timestamp=none smoke/lab2.app 2>&1 | tee -a smoke/lab.txt || true
+          echo "=== LAB3: copy to simple path + codesign ===" | tee -a smoke/lab.txt
+          rm -rf /tmp/Lab3.app; cp -R "$APP" /tmp/Lab3.app
+          codesign --force --sign - --timestamp=none /tmp/Lab3.app 2>&1 | tee -a smoke/lab.txt || true
           if run_t 90 xcrun simctl install "$UDID" "$APP" > smoke/install.log 2>&1; then
             echo "INSTALL_OK" | tee -a smoke/summary.txt
           else
