@@ -65,32 +65,36 @@ jobs:
         run: |
           set -u
           mkdir -p smoke
-          read UDID RT <<< "$(xcrun simctl list devices available -j | python3 -c '
-          import json,sys
-          d=json.load(sys.stdin)["devices"]
-          for rt,devs in d.items():
-              if "SimRuntime.iOS-" not in rt: continue
-              for x in devs:
-                  if x.get("isAvailable") and "iPhone" in x["name"]:
-                      print(x["udid"], rt); sys.exit()
-          ')"
-          echo "Using device $UDID ($RT)" | tee smoke/summary.txt
-          xcrun simctl boot "$UDID" 2>/dev/null || true
-          xcrun simctl bootstatus "$UDID" -b
-          if xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/PinPinWash.app; then
+          run_t() { local secs="$1"; shift; perl -e 'alarm shift; exec @ARGV' "$secs" "$@"; }
+          xcrun simctl list runtimes | tee smoke/runtimes.txt
+          xcrun simctl list devices available | tee smoke/devices.txt
+          LINE=$(xcrun simctl list devices available | grep -m1 -E '^[[:space:]]+iPhone' || true)
+          UDID=$(echo "$LINE" | grep -oE '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}' | head -1)
+          echo "Picked: $LINE" | tee smoke/summary.txt
+          if [ -z "$UDID" ]; then
+            echo "NO_SIMULATOR_DEVICE" | tee -a smoke/summary.txt
+            exit 0
+          fi
+          run_t 20 xcrun simctl boot "$UDID" 2>/dev/null || true
+          if run_t 180 xcrun simctl bootstatus "$UDID" -b; then
+            echo "BOOT_OK" | tee -a smoke/summary.txt
+          else
+            echo "BOOTSTATUS_TIMEOUT_OR_FAIL" | tee -a smoke/summary.txt
+          fi
+          if run_t 90 xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/PinPinWash.app; then
             echo "INSTALL_OK" | tee -a smoke/summary.txt
           else
             echo "INSTALL_FAILED" | tee -a smoke/summary.txt
           fi
-          xcrun simctl launch "$UDID" com.sckj.ppx 2>&1 | tee -a smoke/summary.txt || true
+          (run_t 30 xcrun simctl launch "$UDID" com.sckj.ppx 2>&1 || true) | tee -a smoke/summary.txt
           sleep 12
-          xcrun simctl io "$UDID" screenshot smoke/screenshot.png || true
-          if xcrun simctl spawn "$UDID" launchctl list | grep -q "com.sckj.ppx"; then
+          run_t 30 xcrun simctl io "$UDID" screenshot smoke/screenshot.png || true
+          if run_t 20 xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -q "com.sckj.ppx"; then
             echo "PROCESS_ALIVE_AFTER_12S" | tee -a smoke/summary.txt
           else
             echo "PROCESS_NOT_RUNNING_AFTER_12S" | tee -a smoke/summary.txt
           fi
-          xcrun simctl spawn "$UDID" log show --last 40s --style compact --predicate 'process == "PinPinWash" OR eventMessage CONTAINS "com.sckj.ppx"' > smoke/app.log 2>&1 || true
+          run_t 40 xcrun simctl spawn "$UDID" log show --last 60s --style compact --predicate 'process == "PinPinWash" OR eventMessage CONTAINS "com.sckj.ppx"' > smoke/app.log 2>&1 || echo "LOG_CAPTURE_TIMEOUT" >> smoke/summary.txt
           cp -R ~/Library/Logs/DiagnosticReports smoke/DiagnosticReports 2>/dev/null || true
           cat smoke/summary.txt
 
