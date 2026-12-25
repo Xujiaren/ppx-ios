@@ -112,13 +112,13 @@ struct GoodsOrderInfoScreen: View {
                                             VStack(alignment: .leading, spacing: 0) {
                                                 Text(item.str("productName")).font(.system(size: 12)).foregroundColor(TextMain).lineLimit(2)
                                                 Text(specText(item.str("skuSpec"))).font(.system(size: 10)).foregroundColor(TextSub).padding(.top, 3)
-                                                HStack {
+                                                HStack(spacing: 0) {
                                                     Text("￥\(fmt2(item.num("price")))").font(.system(size: 12)).foregroundColor(Danger)
                                                     Spacer()
                                                     Text("x\(item.int("quantity"))").font(.system(size: 11)).foregroundColor(TextSub)
                                                 }.padding(.top, 6)
                                                 if status == 40 {
-                                                    HStack {
+                                                    HStack(spacing: 0) {
                                                         Spacer()
                                                         Text(item.bool("reviewed") ? "查看评价" : "评价商品")
                                                             .font(.system(size: 11)).foregroundColor(Primary)
@@ -147,7 +147,7 @@ struct GoodsOrderInfoScreen: View {
                                 VStack(spacing: 0) {
                                     amountRow("商品金额", "￥\(order?.money("totalAmount") ?? "0.00")", 12, 12, false, top: 0)
                                     amountRow("运费", "￥\(order?.money("freightAmount") ?? "0.00")", 12, 12, false, top: 6)
-                                    HStack {
+                                    HStack(spacing: 0) {
                                         Text("实付款").font(.system(size: 13, weight: .bold)).foregroundColor(TextMain)
                                         Spacer()
                                         Text("￥\(order?.money("payAmount") ?? "0.00")").font(.system(size: 16, weight: .bold)).foregroundColor(Danger)
@@ -243,7 +243,7 @@ struct GoodsOrderInfoScreen: View {
     }
 
     private func amountRow(_ label: String, _ value: String, _ lf: CGFloat, _ vf: CGFloat, _ bold: Bool, top: CGFloat) -> some View {
-        HStack {
+        HStack(spacing: 0) {
             Text(label).font(.system(size: lf)).foregroundColor(TextSub)
             Spacer()
             Text(value).font(.system(size: vf, weight: bold ? .bold : .regular)).foregroundColor(TextMain)
@@ -543,7 +543,7 @@ struct AfterAddScreen: View {
                             }.padding(.top, 10)
 
                             Text("售后原因").font(.system(size: 13, weight: .bold)).foregroundColor(TextMain).padding(.top, 16)
-                            HStack {
+                            HStack(spacing: 0) {
                                 Text(reason.isEmpty ? "请选择售后原因" : reason)
                                     .font(.system(size: 12)).foregroundColor(reason.isEmpty ? TextSub : TextMain)
                                 Spacer()
@@ -861,7 +861,7 @@ struct ReviewWriteScreen: View {
             ScrollView {
                 VStack(spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        HStack {
+                        HStack(spacing: 0) {
                             Text("商品评分").font(.system(size: 13, weight: .bold)).foregroundColor(TextMain)
                             Spacer()
                             Text(rating > 0 ? scoreText[rating - 1] : "请选择").font(.system(size: 12)).foregroundColor(Primary)
@@ -937,7 +937,7 @@ struct ReviewListScreen: View {
                         LazyVStack(spacing: 0) {
                             ForEach(Array(list.enumerated()), id: \.offset) { index, item in
                                 VStack(alignment: .leading, spacing: 0) {
-                                    HStack {
+                                    HStack(spacing: 0) {
                                         let n = max(0, min(5, item.int("rating")))
                                         Text(String(repeating: "★", count: n)).font(.system(size: 12)).foregroundColor(Color(hex: 0xFFFFB300))
                                         Spacer()

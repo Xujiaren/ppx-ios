@@ -483,7 +483,7 @@ private struct OrderCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 0) {
                 Text(order.str("merchantName")).font(.system(size: 13, weight: .bold)).foregroundColor(TextMain)
                 Spacer()
                 let desc = order.str("orderStatusDesc").isEmpty ? (status == 10 ? "待付款" : "") : order.str("orderStatusDesc")
@@ -499,7 +499,7 @@ private struct OrderCard: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(item.str("productName")).font(.system(size: 12)).foregroundColor(TextMain).lineLimit(2)
                         Text(specText(item.str("skuSpec"))).font(.system(size: 10)).foregroundColor(TextSub).padding(.top, 2)
-                        HStack {
+                        HStack(spacing: 0) {
                             Text("￥\(moneyString(item.num("price")))").font(.system(size: 12)).foregroundColor(Danger)
                             Spacer()
                             Text("x\(item.int("quantity"))").font(.system(size: 11)).foregroundColor(TextSub)
@@ -509,7 +509,7 @@ private struct OrderCard: View {
                 .padding(.horizontal, 12).padding(.vertical, 6)
             }
 
-            HStack {
+            HStack(spacing: 0) {
                 Spacer()
                 Text("共\(order.arr("items").reduce(0) { $0 + $1.int("quantity") })件  实付").font(.system(size: 11)).foregroundColor(TextSub)
                 Text("￥\(order.money("payAmount"))").font(.system(size: 14, weight: .bold)).foregroundColor(Danger)

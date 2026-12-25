@@ -94,7 +94,7 @@ struct CouponListScreen: View {
                     .padding(.horizontal, rpx(32))
 
                     // 右下悬浮绑定按钮
-                    HStack {
+                    HStack(spacing: 0) {
                         Spacer()
                         Button(action: { bindCode = ""; showBind = true }) {
                             HStack(spacing: 0) {

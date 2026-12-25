@@ -52,7 +52,7 @@ struct CustomerScreen: View {
                     if showQuick {
                         VStack(spacing: 0) {
                             Rectangle().fill(DividerColor).frame(height: 0.5)
-                            HStack {
+                            HStack(spacing: 0) {
                                 Text("常用语").font(.system(size: rpxSp(26))).foregroundColor(TextMain)
                                 Spacer()
                                 Text("收起").font(.system(size: rpxSp(24))).foregroundColor(TextSub)

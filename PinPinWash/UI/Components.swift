@@ -63,7 +63,7 @@ struct AppTopBar: View {
     var body: some View {
         ZStack {
             if let onBack = onBack {
-                HStack {
+                HStack(spacing: 0) {
                     Button(action: onBack) {
                         Image(systemName: "chevron.left")
                             .font(.system(size: 24, weight: .regular))
@@ -79,7 +79,7 @@ struct AppTopBar: View {
                 .foregroundColor(contentColor)
                 .lineLimit(1)
                 .padding(.horizontal, 56)
-            HStack {
+            HStack(spacing: 0) {
                 Spacer()
                 if let actions = actions { actions }
             }.padding(.trailing, 12)
@@ -197,7 +197,7 @@ struct EmptyBox: View {
 
 struct LoadingBox: View {
     var body: some View {
-        HStack {
+        HStack(spacing: 0) {
             Spacer()
             ProgressView().progressViewStyle(CircularProgressViewStyle(tint: Primary)).scaleEffect(0.9)
             Spacer()

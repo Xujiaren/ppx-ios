@@ -126,7 +126,7 @@ struct SkuSelectSheet: View {
                             }
                             .padding(.top, rpx(20))
 
-                            HStack {
+                            HStack(spacing: 0) {
                                 Text(t["buyQuantity"])
                                     .font(.system(size: rpxSp(28), weight: .medium))
                                     .foregroundColor(Color(hex: 0xFF222222))
@@ -179,6 +179,7 @@ struct SkuSelectSheet: View {
                 .clipShape(TopRoundedShape(radius: rpx(20)))
             }
             .zIndex(950)
+            .ignoresSafeArea(edges: .bottom)
         }
     }
 }

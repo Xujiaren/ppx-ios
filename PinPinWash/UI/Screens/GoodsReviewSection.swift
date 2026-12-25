@@ -297,7 +297,7 @@ struct ReviewReplyOverlay: View {
                             Text(actions.replyAppend ? "发表追评" : "回复评论")
                                 .font(.system(size: rpxSp(30), weight: .medium)).foregroundColor(Color(hex: 0xFF222222))
                                 .padding(.vertical, rpx(30))
-                            HStack {
+                            HStack(spacing: 0) {
                                 Spacer()
                                 Button(action: { if !actions.submitting { actions.closeReply() } }) {
                                     Text("×").font(.system(size: rpxSp(48))).foregroundColor(Color(hex: 0xFFCCCCCC)).padding(8)

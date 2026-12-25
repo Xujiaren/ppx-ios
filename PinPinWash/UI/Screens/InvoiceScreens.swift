@@ -90,7 +90,7 @@ struct InvoiceCenterScreen: View {
                             ForEach(Array(list.enumerated()), id: \.offset) { index, item in
                                 let st = item.int("status")
                                 VStack(alignment: .leading, spacing: 0) {
-                                    HStack {
+                                    HStack(spacing: 0) {
                                         Text(item.str("title")).font(.system(size: 13, weight: .bold)).foregroundColor(TextMain)
                                         Spacer()
                                         Text(invoiceStatusText[st] ?? item.str("statusDesc"))
@@ -227,7 +227,7 @@ struct InvoiceApplyScreen: View {
                             }.padding(.bottom, 16)
                         } else {
                             ForEach(Array(titles.enumerated()), id: \.offset) { _, item in
-                                HStack {
+                                HStack(spacing: 0) {
                                     VStack(alignment: .leading, spacing: 0) {
                                         Text(item.str("title")).font(.system(size: 13, weight: .bold)).foregroundColor(TextMain)
                                         Text("税号：\(item.str("taxNo"))").font(.system(size: 11)).foregroundColor(TextSub)
@@ -403,7 +403,7 @@ struct InvoiceTitleScreen: View {
                             LazyVStack(spacing: 0) {
                                 ForEach(Array(list.enumerated()), id: \.offset) { _, item in
                                     VStack(alignment: .leading, spacing: 0) {
-                                        HStack {
+                                        HStack(spacing: 0) {
                                             Text(item.str("title")).font(.system(size: 14, weight: .bold)).foregroundColor(TextMain)
                                             Spacer()
                                             if item.int("isDefault") == 1 {

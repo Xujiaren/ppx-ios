@@ -188,7 +188,7 @@ struct AddressEditScreen: View {
                             LabeledInput(label: t["receiver"], value: $receiver, placeholder: t["receiverPlaceholder"])
                             LabeledInput(label: t["phone"], value: $phone, placeholder: t["phonePlaceholder"], keyboard: .phonePad, max: 11)
                             Button(action: { showRegion = true }) {
-                                HStack {
+                                HStack(spacing: 0) {
                                     Text(t["region"]).font(.system(size: 13)).foregroundColor(TextMain).frame(width: 76, alignment: .leading)
                                     Text(province.isEmpty ? t["regionPlaceholder"] : "\(province) \(city) \(district)")
                                         .font(.system(size: 13))
@@ -220,7 +220,7 @@ struct AddressEditScreen: View {
                         .clipShape(RoundedRectangle(cornerRadius: 12))
 
                         Button(action: { isDefault.toggle() }) {
-                            HStack {
+                            HStack(spacing: 0) {
                                 Text(t["setDefaultAddress"]).font(.system(size: 13)).foregroundColor(TextMain)
                                 Spacer()
                                 // 整行由 Button 接管点击，避免 Toggle 自身与行手势重复触发导致状态被切换两次

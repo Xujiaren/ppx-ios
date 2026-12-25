@@ -186,7 +186,7 @@ struct LoginScreen: View {
             AppTextField(text: $account, placeholder: t["accountPlaceholder"], height: rpx(96), fontSize: 16, keyboard: .phonePad, leading: "👤", leadingSize: rpxSp(32))
             Spacer().frame(height: rpx(32))
             AppTextField(text: $loginPwd, placeholder: t["passwordPlaceholder"], height: rpx(96), fontSize: 16, secure: true, leading: "🔒", leadingSize: rpxSp(32))
-            HStack {
+            HStack(spacing: 0) {
                 Spacer()
                 Button(action: { router.push(.loginEdit) }) {
                     Text(t["forgetPassword"]).font(.system(size: rpxSp(26))).foregroundColor(Primary)
@@ -247,7 +247,7 @@ struct LoginScreen: View {
 
     private var bindPhoneView: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 0) {
                 Button(action: { showBindPhone = false }) {
                     Text("←").font(.system(size: 20)).foregroundColor(TextMain).frame(width: 40, height: 44)
                 }.buttonStyle(.plain)

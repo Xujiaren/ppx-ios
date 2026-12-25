@@ -165,7 +165,7 @@ struct BindListScreen: View {
         let mqtt = item.obj("machineMqttReport")
         let enabled = item.int("machineStatus") == 1
         return VStack(alignment: .leading, spacing: 0) {
-            HStack {
+            HStack(spacing: 0) {
                 Text(item.str("machineName").isEmpty ? "洗宠机" : item.str("machineName"))
                     .font(.system(size: 15, weight: .bold)).foregroundColor(TextMain)
                 Spacer()
@@ -179,7 +179,7 @@ struct BindListScreen: View {
             MachineInfoRow(label: "安装地址", value: item.str("machineAddress").isEmpty ? (mqtt?.str("address") ?? "") : item.str("machineAddress"))
             MachineInfoRow(label: "洗涤时长", value: "\(item.int("washDuration")) 分钟")
             MachineInfoRow(label: "烘干时长", value: "\(item.int("dryDuration")) 分钟")
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
                 Text("剩余可用次数").font(.system(size: 12)).foregroundColor(TextSub)
                 Spacer()
                 Text("\(item.int("remainingTimes"))").font(.system(size: 16, weight: .bold)).foregroundColor(Primary)
@@ -279,7 +279,7 @@ struct MachineListScreen: View {
                                     let mqtt = item.obj("machineMqttReport")
                                     let status = mqtt?.str("machineStatus") ?? ""
                                     VStack(alignment: .leading, spacing: 0) {
-                                        HStack {
+                                        HStack(spacing: 0) {
                                             Text(item.str("machineName").isEmpty ? "洗宠机" : item.str("machineName"))
                                                 .font(.system(size: 14, weight: .bold)).foregroundColor(TextMain)
                                             Spacer()
@@ -720,7 +720,7 @@ struct ReportListScreen: View {
                         LazyVStack(spacing: 0) {
                             ForEach(Array(list.enumerated()), id: \.offset) { index, item in
                                 VStack(alignment: .leading, spacing: 0) {
-                                    HStack {
+                                    HStack(spacing: 0) {
                                         Text("设备编号：\(item.str("machineSnCode"))").font(.system(size: 12, weight: .bold)).foregroundColor(TextMain)
                                         Spacer()
                                         Text(item.int("status") == 2 ? "已处理" : "待处理")
@@ -810,7 +810,7 @@ struct ReportInfoScreen: View {
                 } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 0) {
-                            HStack {
+                            HStack(spacing: 0) {
                                 Text(statusText).font(.system(size: 14, weight: .bold)).foregroundColor(Primary)
                                 Spacer()
                                 Text(data?.str("createdTime") ?? "").font(.system(size: 10)).foregroundColor(TextSub)

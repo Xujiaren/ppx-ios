@@ -165,7 +165,7 @@ struct WashServiceScreen: View {
             ForEach(Array(serviceList.enumerated()), id: \.offset) { _, item in
                 let active = currentService == item.str("packageId")
                 let shape = RoundedRectangle(cornerRadius: rpx(24))
-                HStack(alignment: .bottom) {
+                HStack(alignment: .bottom, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(Store.langCode == "zh" ? item.str("packageName") : "\(select == 1 ? t["ranch1"] : (select == 2 ? t["ranch3"] : t["ranch2"]))\(t["package"])")
                             .font(.system(size: rpxSp(36), weight: .semibold))
@@ -215,7 +215,7 @@ struct WashServiceScreen: View {
     private var customSection: some View {
         let shape = RoundedRectangle(cornerRadius: rpx(24))
         return VStack(alignment: .leading, spacing: 0) {
-            HStack {
+            HStack(spacing: 0) {
                 Text(t["serviceTitle"]).font(.system(size: rpxSp(36), weight: .semibold)).foregroundColor(Color(hex: 0xFF222222))
                 Spacer()
                 HStack(alignment: .bottom, spacing: 0) {
@@ -626,7 +626,7 @@ struct WashOrderScreen: View {
 
     private func orderCard(_ item: JO) -> some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 0) {
                 NetImage("/static/wash/order1.png", contentMode: .fit).frame(width: 18, height: 18)
                 Text(t["officialStore"]).font(.system(size: 13, weight: .medium)).foregroundColor(TextMain).padding(.leading, 6)
                 Spacer()
@@ -638,12 +638,12 @@ struct WashOrderScreen: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 Text(item.str("packageName")).font(.system(size: 14, weight: .medium)).foregroundColor(TextMain)
-                HStack {
+                HStack(spacing: 0) {
                     Text(t["serviceInsuranceSnapshot"]).font(.system(size: 11)).foregroundColor(TextSub)
                     Spacer()
                     Text("￥\(item.money("orderAmount"))").font(.system(size: 15, weight: .bold)).foregroundColor(Danger)
                 }.padding(.top, 6)
-                HStack {
+                HStack(spacing: 0) {
                     Text(item.str("payTime")).font(.system(size: 11)).foregroundColor(TextSub)
                     Spacer()
                     Text(payTypeText(item.str("payType"))).font(.system(size: 11)).foregroundColor(TextSub)

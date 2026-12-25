@@ -83,7 +83,7 @@ struct HomeScreen: View {
                 NetImage("/static/home/home_1.png")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipped()
-                HStack {
+                HStack(spacing: 0) {
                     Spacer()
                     NetImage("/static/home/home_2.png", contentMode: .fit)
                         .frame(width: rpx(198), height: rpx(220))
@@ -1018,7 +1018,7 @@ struct UserScreen: View {
             .padding(.leading, rpx(34)).padding(.trailing, rpx(34)).padding(.top, rpx(12))
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
 
-            HStack {
+            HStack(spacing: 0) {
                 Spacer()
                 Text("· \(t["myWallet"])")
                     .font(.system(size: rpxSp(20))).foregroundColor(Color(hex: 0xFFF0C090))

@@ -52,6 +52,8 @@ struct AppBottomSheet<Content: View>: View {
                 .clipShape(TopRoundedShape(radius: 18))
             }
             .zIndex(900)
+            // 弹层需要铺到屏幕最底（手势条区域也保持白色），safeAreaBottom 只作为底部留白
+            .ignoresSafeArea(edges: .bottom)
         }
     }
 }
@@ -60,7 +62,7 @@ struct SheetTitle: View {
     let title: String
     let onClose: () -> Void
     var body: some View {
-        HStack {
+        HStack(spacing: 0) {
             Text(title).font(.system(size: 16, weight: .bold)).foregroundColor(TextMain)
             Spacer()
             Button(action: onClose) {
@@ -85,7 +87,7 @@ struct PaySelectSheet: View {
     var body: some View {
         AppBottomSheet(show: show, onDismiss: onDismiss) {
             SheetTitle(title: t["title"], onClose: onDismiss)
-            HStack {
+            HStack(spacing: 0) {
                 Text(t["amountLabel"]).foregroundColor(TextSub).font(.system(size: 13))
                 Spacer()
                 Text("¥\(amount)").foregroundColor(TextMain).font(.system(size: 20, weight: .bold))

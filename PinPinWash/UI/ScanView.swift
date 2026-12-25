@@ -86,7 +86,7 @@ struct ScanView: View {
             Color.black.ignoresSafeArea()
             ScannerPreview(session: model.session).ignoresSafeArea()
             VStack {
-                HStack {
+                HStack(spacing: 0) {
                     Button(action: { dismiss() }) {
                         Image(systemName: "chevron.left").font(.system(size: 22)).foregroundColor(.white)
                             .frame(width: 44, height: 44)

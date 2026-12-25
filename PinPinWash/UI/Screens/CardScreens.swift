@@ -36,7 +36,7 @@ private struct CardBox<Right: View, Body: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 0) {
                 Text(name)
                     .font(.system(size: rpxSp(40), weight: .bold))
                     .foregroundColor(type2 ? CardOrange : CardBlue)
@@ -113,7 +113,7 @@ struct MyCardScreen: View {
             AppPage(title: t["title"], onBack: { router.back() }, background: .white, topBarColor: CardBlue) {
                 ZStack(alignment: .bottom) {
                     VStack(spacing: 0) {
-                        HStack() {
+                        HStack(spacing: 0) {
                             ForEach(Array([(1, t["redeemed"]), (0, t["unredeemed"])].enumerated()), id: \.offset) { _, pair in
                                 let v = pair.0
                                 let label = pair.1
@@ -381,7 +381,7 @@ struct BindCardScreen: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         // 示例卡
-                        HStack {
+                        HStack(spacing: 0) {
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(t["cardGuideTitle"])
                                     .font(.system(size: rpxSp(28), weight: .bold)).foregroundColor(.white)
@@ -418,7 +418,7 @@ struct BindCardScreen: View {
                         .overlay(RoundedRectangle(cornerRadius: rpx(24)).stroke(Color(hex: 0xFF949599), lineWidth: rpx(2)))
                         .padding(.top, rpx(14))
 
-                        HStack {
+                        HStack(spacing: 0) {
                             Spacer()
                             Button(action: submit) {
                                 Text(t["bindBtn"]).font(.system(size: rpxSp(36))).foregroundColor(.white)
@@ -432,7 +432,7 @@ struct BindCardScreen: View {
 
                         BindHeadTitle(title: t["useProcessTitle"], topMargin: rpx(120))
 
-                        HStack(alignment: .top) {
+                        HStack(alignment: .top, spacing: 0) {
                             ForEach(Array([("/subPages/static/card-use1.png", t["step1"]),
                                            ("/subPages/static/card-use2.png", t["step2"]),
                                            ("/subPages/static/card-use3.png", t["step3"])].enumerated()), id: \.offset) { index, item in

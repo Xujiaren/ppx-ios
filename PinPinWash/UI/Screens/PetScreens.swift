@@ -401,7 +401,7 @@ private struct PetRecordCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
+            HStack(spacing: 0) {
                 Text(title).font(.system(size: rpxSp(30), weight: .semibold)).foregroundColor(PetTextMain)
                 Spacer()
                 Text(count).font(.system(size: rpxSp(24))).foregroundColor(PetTextTip)
@@ -1003,7 +1003,7 @@ struct PetRecordScreen: View {
                 ZStack(alignment: .bottom) {
                     Color.black.opacity(0.4).ignoresSafeArea().onTapGesture { pickerIndex = nil }
                     VStack(spacing: 0) {
-                        HStack {
+                        HStack(spacing: 0) {
                             Button(action: { pickerIndex = nil }) {
                                 Text("取消").font(.system(size: 16)).foregroundColor(TextSub)
                             }.buttonStyle(.plain)

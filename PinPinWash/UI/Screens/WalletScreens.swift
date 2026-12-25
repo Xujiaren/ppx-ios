@@ -110,7 +110,7 @@ struct MoneyScreen: View {
 
     private var assetsCard: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
+            HStack(spacing: 0) {
                 Text(t["totalAssets"]).foregroundColor(.white).font(.system(size: 13))
                 Spacer()
                 Button(action: { showRecharge = true }) {
@@ -138,7 +138,7 @@ struct MoneyScreen: View {
 
     private func recordCard(_ item: JO) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
+            HStack(spacing: 0) {
                 Text(item.str("orderNo")).font(.system(size: 12)).foregroundColor(TextSub)
                 Spacer()
                 Text(item.str("orderStatusDesc"))
@@ -146,14 +146,14 @@ struct MoneyScreen: View {
                     .foregroundColor(item.str("orderStatusDesc") == "已支付" ? Color(hex: 0xFF52C41A) : Danger)
             }
             Text(item.str("packageName")).font(.system(size: 14, weight: .medium)).foregroundColor(TextMain).padding(.top, 8)
-            HStack {
+            HStack(spacing: 0) {
                 Text("￥\(item.money("rechargeAmount"))").foregroundColor(Danger).font(.system(size: 16, weight: .bold))
                 Spacer()
                 Text(item.str("payType") == "wechat" ? t["wechatPay"] : t["alipay"]).font(.system(size: 11)).foregroundColor(TextSub)
             }.padding(.top, 6)
             Text(item.str("createdTime")).font(.system(size: 11)).foregroundColor(TextSub).padding(.top, 6)
             if item.str("orderStatusDesc") == "待支付" {
-                HStack {
+                HStack(spacing: 0) {
                     Spacer()
                     OrderBtn(text: t["continuePay"], danger: false) { continuePay(item) }
                     OrderBtn(text: t["cancelOrder"], danger: true) { cancelOrder = item }
@@ -356,7 +356,7 @@ struct WithdrawScreen: View {
 
     private var balanceCard: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
+            HStack(spacing: 0) {
                 Text(t["withdrawable"]).foregroundColor(.white).font(.system(size: rpxSp(24)))
                 Spacer()
                 Button(action: { showAmount = true }) {
@@ -384,7 +384,7 @@ struct WithdrawScreen: View {
         let statusColor: Color = (desc == t["withdrawSuccess"] || desc == "提现成功") ? Color(hex: 0xFF06B249)
             : ((desc == t["withdrawing"] || desc == "提现中") ? Color(hex: 0xFF549BFF) : Color(hex: 0xFFE33C64))
         return VStack(alignment: .leading, spacing: 0) {
-            HStack {
+            HStack(spacing: 0) {
                 Text(item.str("transferNo")).font(.system(size: rpxSp(28))).foregroundColor(Color(hex: 0xFF303133))
                     .padding(.leading, rpx(16))
                 Spacer()
@@ -392,7 +392,7 @@ struct WithdrawScreen: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 Text(item.str("packageName")).font(.system(size: rpxSp(24))).foregroundColor(Color(hex: 0xFF303133))
-                HStack(alignment: .bottom) {
+                HStack(alignment: .bottom, spacing: 0) {
                     HStack(alignment: .bottom, spacing: 0) {
                         Text("￥").font(.system(size: rpxSp(20))).foregroundColor(Color(hex: 0xFF303133))
                         Text(item.money("transferAmount")).font(.system(size: rpxSp(28))).foregroundColor(Color(hex: 0xFF303133))

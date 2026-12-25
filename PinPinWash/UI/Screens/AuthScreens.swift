@@ -328,7 +328,9 @@ struct SettingsScreen: View {
                     }
                     .background(Color.white)
                     .clipShape(TopRoundedShape(radius: rpx(24)))
-                }.zIndex(800)
+                }
+                .ignoresSafeArea(edges: .bottom)
+                .zIndex(800)
             }
 
             ConfirmDialog(show: showLogout, title: t["tip"], message: t["confirmLogout"], onConfirm: logout, onDismiss: { showLogout = false })
@@ -391,7 +393,7 @@ struct SettingItem: View {
     var body: some View {
         VStack(spacing: 0) {
             Button(action: onClick) {
-                HStack {
+                HStack(spacing: 0) {
                     Text(label).font(.system(size: 14)).foregroundColor(TextMain)
                     Spacer()
                     if !value.isEmpty {
@@ -412,7 +414,7 @@ private struct SettingSwitchRow: View {
     let onChange: (Bool) -> Void
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 0) {
                 Text(label).font(.system(size: 14)).foregroundColor(TextMain)
                 Spacer()
                 Toggle("", isOn: Binding(get: { checked }, set: { onChange($0) }))
@@ -444,7 +446,7 @@ struct VerifyCodeDialog: View {
                 Text(tip).font(.system(size: 12)).foregroundColor(TextSub).padding(.top, 10)
                 AppTextField(text: BoundStr($code, max: 6), placeholder: "", height: 46, fontSize: 14, keyboard: .numberPad)
                     .padding(.top, 10)
-                HStack {
+                HStack(spacing: 0) {
                     Spacer()
                     Button(action: send) {
                         Text(countdown > 0 ? "\(countdown)s" : "获取验证码")
@@ -453,7 +455,7 @@ struct VerifyCodeDialog: View {
                     }.buttonStyle(.plain)
                     .disabled(countdown > 0 || sending)
                 }.padding(.top, 8)
-                HStack {
+                HStack(spacing: 0) {
                     Spacer()
                     Button(action: onDismiss) {
                         Text(t["cancel"]).font(.system(size: 15)).foregroundColor(TextSub).padding(8)
